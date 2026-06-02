@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperSpace - Build Apps & Websites Without Restrictions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root { --primary: #6C63FF; --secondary: #FF6584; --dark: #2D3748; --light: #F7FAFC; --accent: #48BB78; }
+        body { background: var(--light); color: var(--dark); line-height: 1.6; }
+
+        /* Navbar */
+        .navbar { background: var(--primary); padding: 1.2rem 3rem; display: flex; justify-content: space-between; align-items: center; color: white; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.8rem; font-weight: 700; letter-spacing: 1px; }
+        .nav-buttons button { background: white; color: var(--primary); border: none; padding: 0.7rem 1.5rem; border-radius: 6px; margin-left: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .nav-buttons button:hover { background: var(--secondary); color: white; }
+
+        /* Hero Section */
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, #5852E1 100%); color: white; padding: 6rem 3rem; text-align: center; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1.5rem; }
+        .hero p { font-size: 1.2rem; max-width: 800px; margin: 0 auto 2.5rem; }
+        .cta-btn { background: var(--secondary); color: white; padding: 1rem 2.5rem; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: transform 0.3s ease; }
+        .cta-btn:hover { transform: translateY(-3px); }
+
+        /* Bots Section */
+        .bots-section { max-width: 1200px; margin: 5rem auto; padding: 0 3rem; }
+        .section-title { text-align: center; font-size: 2.2rem; margin-bottom: 4rem; color: var(--primary); }
+        .bots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2.5rem; }
+        .bot-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: transform 0.3s ease; }
+        .bot-card:hover { transform: translateY(-5px); }
+        .bot-card h3 { font-size: 1.8rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem; }
+        .bot-card .accuracy-badge { padding: 0.3rem 0.8rem; border-radius: 4px; font-size: 0.9rem; font-weight: 600; }
+        .low-acc { background: #FED7D7; color: #C53030; }
+        .med-acc { background: #BEE3F8; color: #2B6CB0; }
+        .high-acc { background: #C6F6D5; color: #2F855A; }
+        .bot-card p { color: #718096; margin: 1.5rem 0; font-size: 1rem; }
+        .bot-status { font-weight: 600; margin: 1rem 0; }
+        .free { color: var(--accent); }
+        .paid { color: var(--secondary); }
+        .bot-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+        .action-btn { flex: 1; padding: 0.8rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.3s ease; }
+        .access-btn { background: var(--primary); color: white; }
+        .access-btn:disabled { background: #A0AEC0; cursor: not-allowed; }
+        .download-btn { background: var(--accent); color: white; }
+
+        /* Payment & Passkey Section */
+        .access-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; }
+        .modal-content { background: white; border-radius: 12px; padding: 2.5rem; width: 90%; max-width: 500px; position: relative; }
+        .close-modal { position: absolute; top: 1.5rem; right: 1.5rem; font-size: 1.5rem; cursor: pointer; color: #718096; }
+        .modal-content h3 { font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--primary); }
+        .payment-options { display: flex; flex-direction: column; gap: 1.2rem; margin: 2rem 0; }
+        .payment-option { padding: 1rem; border: 2px solid #E2E8F0; border-radius: 8px; cursor: pointer; transition: border-color 0.3s ease; display: flex; justify-content: space-between; align-items: center; }
+        .payment-option:hover { border-color: var(--primary); }
+        .payment-option.active { border-color: var(--primary); background: #F7FAFC; }
+        .passkey-form { margin: 2rem 0; }
+        .passkey-form input { width: 100%; padding: 1rem; border: 2px solid #E2E8F0; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; }
+        .submit-passkey { width: 100%; background: var(--primary); color: white; padding: 1rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .payment-info { background: #F7FAFC; padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; text-align: center; }
+        .payment-info p { margin: 0.5rem 0; font-weight: 500; }
+        .phone-number { color: var(--primary); font-size: 1.1rem; font-weight: 700; }
+
+        /* Footer */
+        .footer { background: var(--dark); color: white; padding: 3rem; text-align: center; }
+        .footer p { margin: 0.5rem 0; }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem 1.5rem; flex-direction: column; gap: 1rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero { padding: 4rem 1.5rem; }
+            .bots-section { padding: 0 1.5rem; }
+            .bots-grid { grid-template-columns: 1fr; }
+            .modal-content { padding: 2rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">HYPERSPACE</div>
+        <div class="nav-buttons">
+            <button onclick="openModal('all')">Get Premium Access</button>
+            <button onclick="document.getElementById('workspace').scrollIntoView()">Go to Workspace</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Build Without Limits</h1>
+        <p>Create apps, websites and digital tools with our powerful AI bots—from basic prototypes to enterprise-grade solutions. Choose your accuracy level and unlock full control with downloads.</p>
+        <button class="cta-btn" onclick="document.getElementById('bots').scrollIntoView()">Meet Our Bots</button>
+    </section>
+
+    <!-- Bots Section -->
+    <section class="bots-section" id="bots">
+        <h2 class="section-title">Our AI Creation Bots</h2>
+        <div class="bots-grid">
+            <!-- Clover 9.3 -->
+            <div class="bot-card">
+                <h3>Clover 9.3 <span class="accuracy-badge low-acc">Low Accuracy</span></h3>
+                <p>Perfect for quick drafts, simple projects and testing ideas. Less precise but great for exploring concepts without commitment.</p>
+                <p class="bot-status free">✅ Free to Access</p>
+                <div class="bot-actions">
+                    <button class="action-btn access-btn" onclick="openBotWorkspace('clover')">Launch Bot</button>
+                    <button class="action-btn download-btn" onclick="downloadProject()">Download Work</button>
+                </div>
+            </div>
+
+            <!-- Fikpro 9.6 -->
+            <div class="bot-card">
+                <h3>Fikpro 9.6 <span class="accuracy-badge med-acc">Accurate</span></h3>
+                <p>Reliable for production-ready projects—consistent results, clean code and scalable structures for websites and apps.</p>
+                <p class="bot-status paid">💳 Paid Access Only</p>
+                <div class="bot-actions">
+                    <button class="action-btn access-btn" onclick="openModal('fikpro')">Get Access</button>
+                    <button class="action-btn download-btn" onclick="downloadProject()" disabled>Download Work</button>
+                </div>
+            </div>
+
+            <!-- Clovis 9.9 -->
+            <div class="bot-card">
+                <h3>Clovis 9.9 <span class="accuracy-badge high-acc">Very Accurate</span></h3>
+                <p>Enterprise-grade AI for complex, mission-critical projects—pixel-perfect design, optimized code and advanced functionality.</p>
+                <p class="bot-status paid">💳 Paid Access Only</p>
+                <div class="bot-actions">
+                    <button class="action-btn access-btn" onclick="openModal('clovis')">Get Access</button>
+                    <button class="action-btn download-btn" onclick="downloadProject()" disabled>Download Work</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workspace Preview (Dummy Section) -->
+    <section class="bots-section" id="workspace" style="background: white; padding: 4rem 3rem; margin-top: 2rem;">
+        <h2 class="section-title">Your Creation Workspace</h2>
+        <div style="background: #F7FAFC; padding: 2rem; border-radius: 12px; text-align: center;">
+            <p style="font-size: 1.2rem; margin-bottom: 2rem;">Launch a bot to start building your project!</p>
+            <img src="https://via.placeholder.com/800x400?text=Project+Workspace+Preview" alt="Workspace Preview" style="max-width: 100%; border-radius: 8px; margin-bottom: 2rem;">
+            <button class="action-btn access-btn" style="width: auto; padding: 1rem 2rem;" onclick="openBotWorkspace('clover')">Start with Free Clover Bot</button>
+        </div>
+    </section>
+
+    <!-- Access Modal -->
+    <div class="access-modal" id="accessModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle">Get Access to Premium Bots</h3>
+            <div id="modalContent">
+                <!-- Payment Options -->
+                <div class="payment-options">
+                    <div class="payment-option active" id="monthlyOption">
+                        <span>Monthly Subscription</span>
+                        <span>15,000 UGX</span>
+                    </div>
+                    <div class="payment-option" id="yearlyOption">
+                        <span>Yearly Subscription</span>
+                        <span>1,500,000 UGX</span>
+                    </div>
+                </div>
+
+                <!-- Passkey Form -->
+                <div class="passkey-form">
+                    <p>Or use a passkey for free 1-year access:</p>
+                    <input type="text" id="passkeyInput" placeholder="Enter passkey here">
+                    <button class="submit-passkey" onclick="validatePasskey()">Redeem Passkey</button>
+                </div>
+
+                <!-- Payment Info -->
+                <div class="payment-info">
+                    <p>Send payment to:</p>
+                    <p class="phone-number">+256 742 685 459</p>
+                    <p>After payment, access will be activated instantly</p>
+                </div>
+
+                <button class="action-btn access-btn" style="width: 100%; margin-top: 1rem;">Confirm Payment & Activate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2024 HyperSpace - All Rights Reserved</p>
+        <p>Build apps and websites without restrictions</p>
+    </footer>
+
+    <script>
+        // Modal Management
+        const modal = document.getElementById('accessModal');
+        const modalTitle = document.getElementById('modalTitle');
+        let currentBot = '';
+
+        function openModal(bot) {
+            currentBot = bot;
+            if (bot === 'fikpro') modalTitle.textContent = 'Get Access to Fikpro 9.6';
+            else if (bot === 'clovis') modalTitle.textContent = 'Get Access to Clovis 9.9';
+            else modalTitle.textContent = 'Get Premium Bot Access';
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+            document.getElementById('passkeyInput').value = '';
+            document.getElementById('monthlyOption').classList.add('active');
+            document.getElementById('yearlyOption').classList.remove('active');
+        }
+
+        // Select Payment Option
+        document.getElementById('monthlyOption').addEventListener('click', () => {
+            document.getElementById('monthlyOption').classList.add('active');
+            document.getElementById('yearlyOption').classList.remove('active');
+        });
+
+        document.getElementById('yearlyOption').addEventListener('click', () => {
+            document.getElementById('yearlyOption').classList.add('active');
+            document.getElementById('monthlyOption').classList.remove('active');
+        });
+
+        // Passkey Validation
+        function validatePasskey() {
+            const passkey = document.getElementById('passkeyInput').value.trim();
+            if (passkey.toLowerCase() === 'fikproto') {
+                alert(`Success! You've unlocked 1-year free access to ${currentBot === 'fikpro' ? 'Fikpro 9.6' : currentBot === 'clovis' ? 'Clovis 9.9' : 'all premium bots'}!`);
+                // Enable download buttons and unlock access
+                if (currentBot === 'fikpro' || currentBot === 'all') {
+                    document.querySelectorAll('.bot-card')[1].querySelector('.download-btn').disabled = false;
+                    document.querySelectorAll('.bot-card')[1].querySelector('.access-btn').textContent = 'Launch Bot';
+                    document.querySelectorAll('.bot-card')[1].querySelector('.access-btn').onclick = () => openBotWorkspace('fikpro');
+                }
+                if (currentBot === 'clovis' || currentBot === 'all') {
+                    document.querySelectorAll('.bot-card')[2].querySelector('.download-btn').disabled = false;
+                    document.querySelectorAll('.bot-card')[2].querySelector('.access-btn').textContent = 'Launch Bot';
+                    document.querySelectorAll('.bot-card')[2].querySelector('.access-btn').onclick = () => openBotWorkspace('clovis');
+                }
+                closeModal();
+            } else {
+                alert('Invalid passkey! Please try again or use a valid payment option.');
+            }
+        }
+
+        // Bot Workspace Launch
+        function openBotWorkspace(bot) {
+            alert(`Launching ${bot.toUpperCase()} workspace! Start building your project now.`);
+            // In a real site, this would redirect to the actual workspace interface
+            document.getElementById('workspace').scrollIntoView();
+        }
+
+        // Download Functionality
+        function downloadProject() {
+            alert('Preparing your project files for download...\nAll files will be saved as a ZIP archive.');
+            // In a real site, this would trigger a file download with the user's project data
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+    </script>
+</body>
+</html>
